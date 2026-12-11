@@ -1,310 +1,353 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Кто хочет стать миллионером</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
-        body {
-            background: radial-gradient(circle at top, #1b2856 0%, #090d24 100%);
-            color: #fff;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 16px;
-            user-select: none;
-        }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.08);
-            padding: 10px 16px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 215, 0, 0.3);
-        }
-        .prize-badge { color: #ffd700; font-weight: bold; font-size: 18px; }
-        .step-badge { color: #a0b0e0; font-size: 14px; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Кто хочет стать миллионером</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-dark: #070b1e;
+      --bg-card: #10193a;
+      --bg-card-hover: #192758;
+      --gold: #f5b942;
+      --gold-light: #ffe08a;
+      --blue-accent: #2c6bed;
+      --green: #18a957;
+      --red: #d93848;
+      --text-main: #ffffff;
+      --text-muted: #9aa8d1;
+      --border: rgba(255, 255, 255, 0.14);
+    }
 
-        .lifelines {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            margin: 16px 0;
-        }
-        .lifeline-btn {
-            background: linear-gradient(180deg, #273c75 0%, #192a56 100%);
-            border: 2px solid #f5af19;
-            color: #fff;
-            padding: 8px 14px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 14px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .lifeline-btn:disabled {
-            opacity: 0.35;
-            border-color: #666;
-            cursor: not-allowed;
-            text-decoration: line-through;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-        .question-box {
-            background: linear-gradient(180deg, #131d47 0%, #0b112b 100%);
-            border: 2px solid #4a69bd;
-            border-radius: 16px;
-            padding: 24px 16px;
-            text-align: center;
-            font-size: 19px;
-            line-height: 1.4;
-            min-height: 130px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
-            margin-bottom: 16px;
-        }
+    body {
+      background: radial-gradient(circle at top, #132154 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
 
-        .hint-alert {
-            background: rgba(245, 175, 25, 0.15);
-            border: 1px solid #f5af19;
-            color: #ffd700;
-            padding: 10px;
-            border-radius: 10px;
-            text-align: center;
-            font-size: 14px;
-            margin-bottom: 14px;
-            display: none;
-        }
+    .container {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
 
-        .answers {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 10px;
-        }
-        .answer-btn {
-            background: linear-gradient(90deg, #162252 0%, #1f3070 50%, #162252 100%);
-            border: 2px solid #4a69bd;
-            border-radius: 12px;
-            padding: 14px 16px;
-            color: #fff;
-            font-size: 16px;
-            text-align: left;
-            cursor: pointer;
-            transition: 0.2s;
-            display: flex;
-            align-items: center;
-        }
-        .answer-btn span.letter {
-            color: #f5af19;
-            font-weight: bold;
-            margin-right: 10px;
-        }
-        .answer-btn:active { transform: scale(0.98); }
-        .answer-btn.selected { background: #e67e22; border-color: #fff; }
-        .answer-btn.correct { background: #27ae60; border-color: #fff; }
-        .answer-btn.wrong { background: #c0392b; border-color: #fff; }
-        .answer-btn.hidden { visibility: hidden; }
+    /* Всплывающее уведомление о достижении */
+    #toast {
+      position: fixed;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #1f2f6b, #10183b);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      width: 90%;
+      max-width: 420px;
+      transition: top 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-        .modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(9, 13, 36, 0.95);
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            text-align: center;
-            z-index: 100;
-        }
-        .modal h2 { font-size: 28px; color: #ffd700; margin-bottom: 12px; }
-        .modal p { font-size: 18px; color: #d0d8f0; margin-bottom: 24px; }
-        .restart-btn {
-            background: linear-gradient(90deg, #f12711, #f5af19);
-            border: none;
-            color: #fff;
-            font-size: 18px;
-            font-weight: bold;
-            padding: 14px 32px;
-            border-radius: 30px;
-            cursor: pointer;
-        }
-    </style>
-</head>
-<body>
+    #toast.show {
+      top: 16px;
+    }
 
-    <div class="header">
-        <div class="step-badge" id="step-text">Вопрос 1 из 10</div>
-        <div class="prize-badge" id="prize-text">0 ₽</div>
-    </div>
+    .toast-icon {
+      font-size: 28px;
+    }
 
-    <div class="lifelines">
-        <button class="lifeline-btn" id="btn-5050" onclick="use5050()">50 : 50</button>
-        <button class="lifeline-btn" id="btn-hall" onclick="useHall()">Помощь зала</button>
-        <button class="lifeline-btn" id="btn-friend" onclick="useFriend()">Звонок другу</button>
-    </div>
+    .toast-info small {
+      color: var(--gold);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
 
-    <div class="hint-alert" id="hint-box"></div>
+    .toast-info div {
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
 
-    <div class="question-box" id="question-text">Загрузка вопроса...</div>
+    /* Экраны */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
 
-    <div class="answers" id="answers-box"></div>
+    .screen.active {
+      display: flex;
+    }
 
-    <div class="modal" id="end-modal">
-        <h2 id="end-title">Игра окончена!</h2>
-        <p id="end-desc">Ваш выигрыш: 0 ₽</p>
-        <button class="restart-btn" onclick="startGame()">Играть снова</button>
-    </div>
+    /* Главное меню */
+    .logo-wrap {
+      text-align: center;
+      margin: 18px 0 22px;
+    }
 
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand(); // Разворачиваем игру на весь экран Telegram
+    .logo-circle {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #2a45a8, #0c1436);
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      box-shadow: 0 0 24px rgba(245, 185, 66, 0.35);
+    }
 
-        const prizes = [
-            "1 000 ₽", "5 000 ₽", "10 000 ₽", "25 000 ₽", "50 000 ₽ (несгораемая)",
-            "100 000 ₽", "250 000 ₽", "500 000 ₽", "750 000 ₽", "1 000 000 ₽"
-        ];
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      background: linear-gradient(to right, #fff, var(--gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
 
-        const questions = [
-            { q: "Какая планета Солнечной системы известна как «Красная планета»?", a: ["Венера", "Марс", "Юпитер", "Сатурн"], correct: 1 },
-            { q: "Сколько граней у стандартного гранёного стакана?", a: ["12", "14", "16", "20"], correct: 2 },
-            { q: "Какой химический элемент обозначается символом Au?", a: ["Серебро", "Алюминий", "Золото", "Аргон"], correct: 2 },
-            { q: "Столицей какого государства является город Душанбе?", a: ["Узбекистан", "Таджикистан", "Кыргызстан", "Туркменистан"], correct: 1 },
-            { q: "Кто написал роман «Мастер и Маргарита»?", a: ["Фёдор Достоевский", "Антон Чехов", "Михаил Булгаков", "Николай Гоголь"], correct: 2 },
-            { q: "Какой океан является самым большим по площади на Земле?", a: ["Атлантический", "Индийский", "Северный Ледовитый", "Тихий"], correct: 3 },
-            { q: "Сколько клавиш у классического рояля?", a: ["76", "88", "92", "64"], correct: 1 },
-            { q: "В каком году человек впервые ступил на поверхность Луны?", a: ["1961", "1965", "1969", "1972"], correct: 2 },
-            { q: "Какая самая длинная река в мире?", a: ["Нил", "Амазонка", "Янцзы", "Миссисипи"], correct: 1 },
-            { q: "Какой металл остаётся жидким при комнатной температуре?", a: ["Галлий", "Ртуть", "Цезий", "Свинец"], correct: 1 }
-        ];
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
 
-        let currentStep = 0;
-        let locked = false;
-        let used5050 = false, usedHall = false, usedFriend = false;
-        const letters = ["A:", "B:", "C:", "D:"];
+    /* Карточка рекорда на главном экране */
+    .record-banner {
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.16), rgba(16, 25, 58, 0.9));
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
-        function startGame() {
-            currentStep = 0;
-            locked = false;
-            used5050 = usedHall = usedFriend = false;
-            document.getElementById("btn-5050").disabled = false;
-            document.getElementById("btn-hall").disabled = false;
-            document.getElementById("btn-friend").disabled = false;
-            document.getElementById("end-modal").style.display = "none";
-            loadQuestion();
-        }
+    .record-banner span {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: block;
+    }
 
-        function loadQuestion() {
-            locked = false;
-            const hintBox = document.getElementById("hint-box");
-            hintBox.style.display = "none";
+    .record-banner strong {
+      font-size: 22px;
+      color: var(--gold);
+      font-weight: 800;
+    }
 
-            const item = questions[currentStep];
-            document.getElementById("step-text").innerText = `Вопрос ${currentStep + 1} из ${questions.length}`;
-            document.getElementById("prize-text").innerText = prizes[currentStep];
-            document.getElementById("question-text").innerText = item.q;
+    .record-badge {
+      background: rgba(245, 185, 66, 0.2);
+      color: var(--gold-light);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
 
-            const answersBox = document.getElementById("answers-box");
-            answersBox.innerHTML = "";
+    /* Кнопки меню */
+    .btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: none;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
 
-            item.a.forEach((ans, idx) => {
-                const btn = document.createElement("button");
-                btn.className = "answer-btn";
-                btn.id = `ans-${idx}`;
-                btn.innerHTML = `<span class="letter">${letters[idx]}</span> ${ans}`;
-                btn.onclick = () => selectAnswer(idx);
-                answersBox.appendChild(btn);
-            });
-        }
+    .btn:active {
+      transform: scale(0.98);
+    }
 
-        function selectAnswer(idx) {
-            if (locked) return;
-            locked = true;
+    .btn-primary {
+      background: linear-gradient(135deg, #f5b942, #d98a16);
+      color: #090d22;
+      box-shadow: 0 6px 20px rgba(245, 185, 66, 0.35);
+    }
 
-            const correctIdx = questions[currentStep].correct;
-            const selectedBtn = document.getElementById(`ans-${idx}`);
-            selectedBtn.classList.add("selected");
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
 
-            setTimeout(() => {
-                selectedBtn.classList.remove("selected");
-                if (idx === correctIdx) {
-                    selectedBtn.classList.add("correct");
-                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-                    setTimeout(() => {
-                        currentStep++;
-                        if (currentStep < questions.length) {
-                            loadQuestion();
-                        } else {
-                            endGame(true);
-                        }
-                    }, 1000);
-                } else {
-                    selectedBtn.classList.add("wrong");
-                    document.getElementById(`ans-${correctIdx}`).classList.add("correct");
-                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
-                    setTimeout(() => endGame(false), 1400);
-                }
-            }, 900);
-        }
+    .btn-small {
+      padding: 10px 14px;
+      font-size: 14px;
+      border-radius: 10px;
+      width: auto;
+      margin-bottom: 0;
+    }
 
-        function use5050() {
-            if (used5050 || locked) return;
-            used5050 = true;
-            document.getElementById("btn-5050").disabled = true;
+    /* Игровой экран */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
 
-            const correctIdx = questions[currentStep].correct;
-            let wrongIndices = [0, 1, 2, 3].filter(i => i !== correctIdx);
-            wrongIndices.sort(() => Math.random() - 0.5);
+    .level-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+    }
 
-            document.getElementById(`ans-${wrongIndices[0]}`).classList.add("hidden");
-            document.getElementById(`ans-${wrongIndices[1]}`).classList.add("hidden");
-        }
+    .safe-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
 
-        function useHall() {
-            if (usedHall || locked) return;
-            usedHall = true;
-            document.getElementById("btn-hall").disabled = true;
+    /* Подсказки */
+    .lifelines {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
 
-            const correctIdx = questions[currentStep].correct;
-            const hintBox = document.getElementById("hint-box");
-            hintBox.innerText = `📊 Зрители в зале считают, что правильный ответ — ${letters[correctIdx]} (68% голосов)`;
-            hintBox.style.display = "block";
-        }
+    .lifeline-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--blue-accent);
+      color: #fff;
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
 
-        function useFriend() {
-            if (usedFriend || locked) return;
-            usedFriend = true;
-            document.getElementById("btn-friend").disabled = true;
+    .lifeline-btn:disabled {
+      opacity: 0.35;
+      border-color: var(--border);
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
 
-            const correctIdx = questions[currentStep].correct;
-            const ansText = questions[currentStep].a[correctIdx];
-            const hintBox = document.getElementById("hint-box");
-            hintBox.innerText = `📞 Друг говорит: «Я почти уверен, что это вариант ${letters[correctIdx]} ${ansText}!»`;
-            hintBox.style.display = "block";
-        }
+    /* Окно вопроса */
+    .question-box {
+      background: linear-gradient(180deg, #162457 0%, #0d1538 100%);
+      border: 2px solid #2e4bb8;
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 16px;
+      min-height: 115px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
 
-        function endGame(isWin) {
-            const modal = document.getElementById("end-modal");
-            const title = document.getElementById("end-title");
-            const desc = document.getElementById("end-desc");
+    /* Подсказка зала / друга */
+    #hint-box {
+      display: none;
+      background: rgba(44, 107, 237, 0.18);
+      border: 1px solid var(--blue-accent);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
 
-            if (isWin) {
-                title.innerText = "🎉 ПОЗДРАВЛЯЕМ! ВЫ МИЛЛИОНЕР!";
-                desc.innerText = "Вы ответили на все 10 вопросов и выиграли 1 000 000 ₽!";
-            } else {
-                const safePrize = currentStep >= 5 ? "50 000 ₽" : "0 ₽";
-                title.innerText = "Игра окончена";
-                desc.innerText = `Неверный ответ. Ваш несгораемый выигрыш: ${safePrize}`;
-            }
-            modal.style.display = "flex";
-        }
+    /* Варианты ответов */
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
 
-        startGame();
-    </script>
-</body>
-</html>
+    .answer-btn {
+      background: var(--bg-card);
+      border: 1px solid #2b418f;
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .answer-btn span.letter {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .answer-btn.hidden-opt {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .answer-btn.selected {
+      background: #b87c14;
+      border-color: var(--gold-light);
+    }
+
+    .answer-btn.correct {
+      background: var(--green);
+      border-color: #6ef0a3;
+    }
+
+    .answer-btn.wrong {
+      background: var(--red);
+      border-color: #ff8a96;
+    }
+
+    .game-footer {
+      margin-top: auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Статистика и достижения */
+    .header-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between
