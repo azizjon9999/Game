@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Кто хочет стать миллионером</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body {
+            background: radial-gradient(circle at top, #1b2856 0%, #090d24 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px;
+            user-select: none;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        .prize-badge { color: #ffd700; font-weight: bold; font-size: 18px; }
+        .step-badge { color: #a0b0e0; font-size: 14px; }
+
+        .lifelines {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .lifeline-btn {
+            background: linear-gradient(180deg, #273c75 0%, #192a56 100%);
+            border: 2px solid #f5af19;
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .lifeline-btn:disabled {
+            opacity: 0.35;
+            border-color: #666;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        .question-box {
+            background: linear-gradient(180deg, #131d47 0%, #0b112b 100%);
+            border: 2px solid #4a69bd;
+            border-radius: 16px;
+            padding: 24px 16px;
+            text-align: center;
+            font-size: 19px;
+            line-height: 1.4;
+            min-height: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            margin-bottom: 16px;
+        }
+
+        .hint-alert {
+            background: rgba(245, 175, 25, 0.15);
+            border: 1px solid #f5af19;
+            color: #ffd700;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .answer-btn {
+            background: linear-gradient(90deg, #162252 0%, #1f3070 50%, #162252 100%);
+            border: 2px solid #4a69bd;
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #fff;
+            font-size: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+        }
+        .answer-btn span.letter {
+            color: #f5af19;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .answer-btn:active { transform: scale(0.98); }
+        .answer-btn.selected { background: #e67e22; border-color: #fff; }
+        .answer-btn.correct { background: #27ae60; border-color: #fff; }
+        .answer-btn.wrong { background: #c0392b; border-color: #fff; }
+        .answer-btn.hidden { visibility: hidden; }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 13, 36, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            z-index: 100;
+        }
+        .modal h2 { font-size: 28px; color: #ffd700; margin-bottom: 12px; }
+        .modal p { font-size: 18px; color: #d0d8f0; margin-bottom: 24px; }
+        .restart-btn {
+            background: linear-gradient(90deg, #f12711, #f5af19);
+            border: none;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 14px 32px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="step-badge" id="step-text">Вопрос 1 из 10</div>
+        <div class="prize-badge" id="prize-text">0 ₽</div>
+    </div>
+
+    <div class="lifelines">
+        <button class="lifeline-btn" id="btn-5050" onclick="use5050()">50 : 50</button>
+        <button class="lifeline-btn" id="btn-hall" onclick="useHall()">Помощь зала</button>
+        <button class="lifeline-btn" id="btn-friend" onclick="useFriend()">Звонок другу</button>
+    </div>
+
+    <div class="hint-alert" id="hint-box"></div>
+
+    <div class="question-box" id="question-text">Загрузка вопроса...</div>
+
+    <div class="answers" id="answers-box"></div>
+
+    <div class="modal" id="end-modal">
+        <h2 id="end-title">Игра окончена!</h2>
+        <p id="end-desc">Ваш выигрыш: 0 ₽</p>
+        <button class="restart-btn" onclick="startGame()">Играть снова</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Разворачиваем игру на весь экран Telegram
+
+        const prizes = [
+            "1 000 ₽", "5 000 ₽", "10 000 ₽", "25 000 ₽", "50 000 ₽ (несгораемая)",
+            "100 000 ₽", "250 000 ₽", "500 000 ₽", "750 000 ₽", "1 000 000 ₽"
+        ];
+
+        const questions = [
+            { q: "Какая планета Солнечной системы известна как «Красная планета»?", a: ["Венера", "Марс", "Юпитер", "Сатурн"], correct: 1 },
+            { q: "Сколько граней у стандартного гранёного стакана?", a: ["12", "14", "16", "20"], correct: 2 },
+            { q: "Какой химический элемент обозначается символом Au?", a: ["Серебро", "Алюминий", "Золото", "Аргон"], correct: 2 },
+            { q: "Столицей какого государства является город Душанбе?", a: ["Узбекистан", "Таджикистан", "Кыргызстан", "Туркменистан"], correct: 1 },
+            { q: "Кто написал роман «Мастер и Маргарита»?", a: ["Фёдор Достоевский", "Антон Чехов", "Михаил Булгаков", "Николай Гоголь"], correct: 2 },
+            { q: "Какой океан является самым большим по площади на Земле?", a: ["Атлантический", "Индийский", "Северный Ледовитый", "Тихий"], correct: 3 },
+            { q: "Сколько клавиш у классического рояля?", a: ["76", "88", "92", "64"], correct: 1 },
+            { q: "В каком году человек впервые ступил на поверхность Луны?", a: ["1961", "1965", "1969", "1972"], correct: 2 },
+            { q: "Какая самая длинная река в мире?", a: ["Нил", "Амазонка", "Янцзы", "Миссисипи"], correct: 1 },
+            { q: "Какой металл остаётся жидким при комнатной температуре?", a: ["Галлий", "Ртуть", "Цезий", "Свинец"], correct: 1 }
+        ];
+
+        let currentStep = 0;
+        let locked = false;
+        let used5050 = false, usedHall = false, usedFriend = false;
+        const letters = ["A:", "B:", "C:", "D:"];
+
+        function startGame() {
+            currentStep = 0;
+            locked = false;
+            used5050 = usedHall = usedFriend = false;
+            document.getElementById("btn-5050").disabled = false;
+            document.getElementById("btn-hall").disabled = false;
+            document.getElementById("btn-friend").disabled = false;
+            document.getElementById("end-modal").style.display = "none";
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            locked = false;
+            const hintBox = document.getElementById("hint-box");
+            hintBox.style.display = "none";
+
+            const item = questions[currentStep];
+            document.getElementById("step-text").innerText = `Вопрос ${currentStep + 1} из ${questions.length}`;
+            document.getElementById("prize-text").innerText = prizes[currentStep];
+            document.getElementById("question-text").innerText = item.q;
+
+            const answersBox = document.getElementById("answers-box");
+            answersBox.innerHTML = "";
+
+            item.a.forEach((ans, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "answer-btn";
+                btn.id = `ans-${idx}`;
+                btn.innerHTML = `<span class="letter">${letters[idx]}</span> ${ans}`;
+                btn.onclick = () => selectAnswer(idx);
+                answersBox.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(idx) {
+            if (locked) return;
+            locked = true;
+
+            const correctIdx = questions[currentStep].correct;
+            const selectedBtn = document.getElementById(`ans-${idx}`);
+            selectedBtn.classList.add("selected");
+
+            setTimeout(() => {
+                selectedBtn.classList.remove("selected");
+                if (idx === correctIdx) {
+                    selectedBtn.classList.add("correct");
+                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+                    setTimeout(() => {
+                        currentStep++;
+                        if (currentStep < questions.length) {
+                            loadQuestion();
+                        } else {
+                            endGame(true);
+                        }
+                    }, 1000);
+                } else {
+                    selectedBtn.classList.add("wrong");
+                    document.getElementById(`ans-${correctIdx}`).classList.add("correct");
+                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+                    setTimeout(() => endGame(false), 1400);
+                }
+            }, 900);
+        }
+
+        function use5050() {
+            if (used5050 || locked) return;
+            used5050 = true;
+            document.getElementById("btn-5050").disabled = true;
+
+            const correctIdx = questions[currentStep].correct;
+            let wrongIndices = [0, 1, 2, 3].filter(i => i !== correctIdx);
+            wrongIndices.sort(() => Math.random() - 0.5);
+
+            document.getElementById(`ans-${wrongIndices[0]}`).classList.add("hidden");
+            document.getElementById(`ans-${wrongIndices[1]}`).classList.add("hidden");
+        }
+
+        function useHall() {
+            if (usedHall || locked) return;
+            usedHall = true;
+            document.getElementById("btn-hall").disabled = true;
+
+            const correctIdx = questions[currentStep].correct;
+            const hintBox = document.getElementById("hint-box");
+            hintBox.innerText = `📊 Зрители в зале считают, что правильный ответ — ${letters[correctIdx]} (68% голосов)`;
+            hintBox.style.display = "block";
+        }
+
+        function useFriend() {
+            if (usedFriend || locked) return;
+            usedFriend = true;
+            document.getElementById("btn-friend").disabled = true;
+
+            const correctIdx = questions[currentStep].correct;
+            const ansText = questions[currentStep].a[correctIdx];
+            const hintBox = document.getElementById("hint-box");
+            hintBox.innerText = `📞 Друг говорит: «Я почти уверен, что это вариант ${letters[correctIdx]} ${ansText}!»`;
+            hintBox.style.display = "block";
+        }
+
+        function endGame(isWin) {
+            const modal = document.getElementById("end-modal");
+            const title = document.getElementById("end-title");
+            const desc = document.getElementById("end-desc");
+
+            if (isWin) {
+                title.innerText = "🎉 ПОЗДРАВЛЯЕМ! ВЫ МИЛЛИОНЕР!";
+                desc.innerText = "Вы ответили на все 10 вопросов и выиграли 1 000 000 ₽!";
+            } else {
+                const safePrize = currentStep >= 5 ? "50 000 ₽" : "0 ₽";
+                title.innerText = "Игра окончена";
+                desc.innerText = `Неверный ответ. Ваш несгораемый выигрыш: ${safePrize}`;
+            }
+            modal.style.display = "flex";
+        }
+
+        startGame();
+    </script>
+</body>
+</html>
