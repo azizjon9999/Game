@@ -3,351 +3,424 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Кто хочет стать миллионером</title>
+  <title>Кто хочет стать миллионером? PRO</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-dark: #070b1e;
-      --bg-card: #10193a;
-      --bg-card-hover: #192758;
+      --bg: #050d21;
+      --card: #0e2047;
       --gold: #f5b942;
-      --gold-light: #ffe08a;
-      --blue-accent: #2c6bed;
-      --green: #18a957;
-      --red: #d93848;
-      --text-main: #ffffff;
-      --text-muted: #9aa8d1;
-      --border: rgba(255, 255, 255, 0.14);
+      --gold-light: #ffe294;
+      --green: #18a360;
+      --red: #d93644;
+      --text: #ffffff;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body {
-      background: radial-gradient(circle at top, #132154 0%, var(--bg-dark) 75%);
-      color: var(--text-main);
+      background: radial-gradient(circle at 50% 0%, #1a3b82 0%, var(--bg) 85%);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
+      padding: 12px;
+      user-select: none;
     }
-
-    .container {
-      width: 100%;
-      max-width: 500px;
-      margin: 0 auto;
-      padding: 16px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* Всплывающее уведомление о достижении */
-    #toast {
-      position: fixed;
-      top: -100px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: linear-gradient(135deg, #1f2f6b, #10183b);
-      border: 2px solid var(--gold);
-      border-radius: 14px;
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-      z-index: 1000;
-      width: 90%;
-      max-width: 420px;
-      transition: top 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    #toast.show {
-      top: 16px;
-    }
-
-    .toast-icon {
-      font-size: 28px;
-    }
-
-    .toast-info small {
-      color: var(--gold);
-      font-weight: 700;
-      text-transform: uppercase;
-      font-size: 11px;
-      letter-spacing: 0.5px;
-    }
-
-    .toast-info div {
-      font-size: 14px;
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    /* Экраны */
-    .screen {
-      display: none;
-      flex-direction: column;
-      flex: 1;
-    }
-
-    .screen.active {
-      display: flex;
-    }
-
-    /* Главное меню */
-    .logo-wrap {
-      text-align: center;
-      margin: 18px 0 22px;
-    }
-
-    .logo-circle {
-      width: 88px;
-      height: 88px;
-      margin: 0 auto 14px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #2a45a8, #0c1436);
-      border: 3px solid var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 40px;
-      box-shadow: 0 0 24px rgba(245, 185, 66, 0.35);
-    }
-
-    h1 {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      background: linear-gradient(to right, #fff, var(--gold-light));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .subtitle {
-      color: var(--text-muted);
-      font-size: 13px;
-      margin-top: 6px;
-    }
-
-    /* Карточка рекорда на главном экране */
-    .record-banner {
-      background: linear-gradient(135deg, rgba(245, 185, 66, 0.16), rgba(16, 25, 58, 0.9));
-      border: 1px solid rgba(245, 185, 66, 0.45);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .record-banner span {
-      font-size: 13px;
-      color: var(--text-muted);
-      display: block;
-    }
-
-    .record-banner strong {
-      font-size: 22px;
-      color: var(--gold);
-      font-weight: 800;
-    }
-
-    .record-badge {
-      background: rgba(245, 185, 66, 0.2);
-      color: var(--gold-light);
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    /* Кнопки меню */
-    .btn {
-      width: 100%;
-      padding: 15px 18px;
-      border-radius: 14px;
-      border: none;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s, opacity 0.2s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #f5b942, #d98a16);
-      color: #090d22;
-      box-shadow: 0 6px 20px rgba(245, 185, 66, 0.35);
-    }
-
-    .btn-secondary {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-small {
-      padding: 10px 14px;
-      font-size: 14px;
-      border-radius: 10px;
-      width: auto;
-      margin-bottom: 0;
-    }
-
-    /* Игровой экран */
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      gap: 8px;
-    }
-
-    .level-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      padding: 7px 12px;
-      border-radius: 20px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(245,185,66,0.35);
+      border-radius: 12px;
+      padding: 8px 12px;
       font-size: 13px;
       font-weight: 700;
+      margin-bottom: 8px;
     }
-
-    .safe-pill {
-      font-size: 12px;
-      color: var(--text-muted);
+    .gold { color: var(--gold-light); }
+    .icon-btn {
+      background: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 13px;
+      cursor: pointer;
     }
-
-    /* Подсказки */
+    .timer-wrap {
+      width: 100%;
+      height: 6px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--gold), #ff8c00);
+      transition: width 0.25s linear;
+    }
+    .timer-bar.danger { background: var(--red); }
+    .ladder {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .ladder::-webkit-scrollbar { display: none; }
+    .step {
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.06);
+      color: #8ea7de;
+      border: 1px solid transparent;
+    }
+    .step.safe { color: var(--gold-light); border-color: rgba(245,185,66,0.45); }
+    .step.active { background: var(--gold); color: #050d21; transform: scale(1.05); }
+    .step.done { background: rgba(24,163,96,0.28); color: #6ef0a3; }
     .lifelines {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
     }
-
-    .lifeline-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--blue-accent);
-      color: #fff;
-      padding: 10px 6px;
-      border-radius: 12px;
-      font-size: 13px;
+    .life-btn {
+      background: var(--card);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      padding: 8px 2px;
+      border-radius: 10px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      text-align: center;
     }
-
-    .lifeline-btn:disabled {
-      opacity: 0.35;
-      border-color: var(--border);
+    .life-btn:disabled {
+      opacity: 0.3;
+      border-color: #445;
+      color: #778;
       text-decoration: line-through;
-      cursor: not-allowed;
     }
-
-    /* Окно вопроса */
-    .question-box {
-      background: linear-gradient(180deg, #162457 0%, #0d1538 100%);
-      border: 2px solid #2e4bb8;
-      border-radius: 18px;
-      padding: 20px 16px;
+    .hint-box {
+      display: none;
+      background: rgba(14, 32, 71, 0.95);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--gold-light);
+    }
+    .hall-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; }
+    .hall-fill { height: 8px; background: var(--gold); border-radius: 4px; }
+    .question-card {
+      background: linear-gradient(180deg, #132b5e 0%, var(--card) 100%);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px 14px;
       text-align: center;
       font-size: 17px;
       font-weight: 600;
-      line-height: 1.4;
-      margin-bottom: 16px;
-      min-height: 115px;
+      line-height: 1.35;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+      min-height: 92px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
-
-    /* Подсказка зала / друга */
-    #hint-box {
-      display: none;
-      background: rgba(44, 107, 237, 0.18);
-      border: 1px solid var(--blue-accent);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 13px;
-      line-height: 1.45;
-    }
-
-    /* Варианты ответов */
-    .answers {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
+    .answers { display: flex; flex-direction: column; gap: 8px; }
     .answer-btn {
-      background: var(--bg-card);
-      border: 1px solid #2b418f;
-      border-radius: 14px;
-      padding: 14px 16px;
-      color: #fff;
+      background: var(--card);
+      border: 1.5px solid rgba(255,255,255,0.22);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 13px;
       font-size: 15px;
-      font-weight: 600;
       text-align: left;
       cursor: pointer;
-      display: flex;
+      transition: transform 0.1s, background 0.2s;
+    }
+    .answer-btn:active { transform: scale(0.98); }
+    .answer-btn.hidden-opt { visibility: hidden; pointer-events: none; }
+    .answer-btn.selected { background: #c48414; border-color: var(--gold-light); color: #fff; }
+    .answer-btn.correct { background: var(--green); border-color: #7affbc; }
+    .answer-btn.wrong { background: var(--red); border-color: #ff8f99; }
+    .footer { margin-top: auto; display: flex; gap: 8px; padding-top: 12px; }
+    .btn {
+      flex: 1;
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.gold { background: linear-gradient(135deg, var(--gold), #d18c15); color: #050d21; }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 22, 0.92);
+      padding: 18px;
+      justify-content: center;
       align-items: center;
-      gap: 10px;
-      transition: background 0.15s, border-color 0.15s;
+      z-index: 30;
+    }
+    .modal.active { display: flex; }
+    .modal-card {
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 350px;
+      text-align: center;
+    }
+    .modal h2 { color: var(--gold-light); margin-bottom: 8px; font-size: 20px; }
+    .modal p { color: #dce6ff; font-size: 14px; line-height: 1.45; margin-bottom: 14px; white-space: pre-line; }
+    .modal-actions { display: flex; flex-direction: column; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <span id="player-name">👤 Игрок</span>
+    <span class="gold" id="bank-text">0 ₽</span>
+    <button class="icon-btn" id="sound-btn" onclick="toggleSound()">🔊</button>
+  </div>
+
+  <div class="timer-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+  <div class="ladder" id="ladder"></div>
+
+  <div class="lifelines">
+    <button class="life-btn" id="l-5050" onclick="use5050()">50:50</button>
+    <button class="life-btn" id="l-hall" onclick="useHall()">📊 Зал</button>
+    <button class="life-btn" id="l-call" onclick="useCall()">📞 Звонок</button>
+    <button class="life-btn" id="l-swap" onclick="useSwap()">🔄 Замена</button>
+  </div>
+
+  <div class="hint-box" id="hint-box"></div>
+  <div class="question-card" id="question-text">Загрузка...</div>
+  <div class="answers" id="answers-box"></div>
+
+  <div class="footer">
+    <button class="btn" onclick="openStats()">🏆 Статистика</button>
+    <button class="btn gold" id="take-btn" onclick="takeMoney()" style="display:none;">💰 Забрать</button>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <h2 id="m-title">Итог</h2>
+      <p id="m-text"></p>
+      <div class="modal-actions" id="m-actions"></div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    let userName = "Игрок";
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        userName = tg.initDataUnsafe.user.first_name || "Игрок";
+      }
+    }
+    document.getElementById('player-name').textContent = `👤 ${userName}`;
+
+    // Звуковой движок без внешних файлов
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function beep(freq, dur, type = 'sine', vol = 0.08) {
+      if (!soundOn) return;
+      try {
+        if (!actx) actx = new AudioCtx();
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.value = vol;
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + dur);
+      } catch (e) {}
+    }
+    function vibro(style) {
+      if (tg && tg.HapticFeedback) {
+        if (['success','warning','error'].includes(style)) tg.HapticFeedback.notificationOccurred(style);
+        else tg.HapticFeedback.impactOccurred(style);
+      }
+    }
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
     }
 
-    .answer-btn span.letter {
-      color: var(--gold);
-      font-weight: 800;
+    const prizes = [500, 1000, 2000, 3000, 5000, 10000, 15000, 25000, 50000, 100000, 200000, 400000, 800000, 1500000, 3000000];
+    const safeLevels = [4, 9];
+
+    // Банк вопросов по уровням сложности (0 - лёгкие, 1 - средние, 2 - сложные)
+    const bank = {
+      0: [
+        { q: "Прибор для измерения атмосферного давления?", a: ["Термометр", "Барометр", "Гигрометр", "Компас"], c: 1 },
+        { q: "Сколько нот в классической октаве?", a: ["5", "6", "7", "8"], c: 2 },
+        { q: "Какая страна — родина Олимпийских игр?", a: ["Италия", "Египет", "Греция", "Китай"], c: 2 },
+        { q: "Какой газ преобладает в атмосфере Земли?", a: ["Кислород", "Углекислый газ", "Азот", "Водород"], c: 2 },
+        { q: "Кто написал «Мастера и Маргариту»?", a: ["Ф. Достоевский", "М. Булгаков", "Л. Толстой", "А. Чехов"], c: 1 },
+        { q: "Сколько цветов у радуги?", a: ["6", "7", "8", "9"], c: 1 },
+        { q: "Самая большая планета Солнечной системы?", a: ["Сатурн", "Юпитер", "Нептун", "Уран"], c: 1 }
+      ],
+      1: [
+        { q: "Самая длинная река в мире?", a: ["Волга", "Нил", "Янцзы", "Миссисипи"], c: 1 },
+        { q: "В каком городе находится музей Прадо?", a: ["Париж", "Рим", "Мадрид", "Лиссабон"], c: 2 },
+        { q: "Какой металл жидкий при комнатной температуре?", a: ["Олово", "Ртуть", "Свинец", "Цинк"], c: 1 },
+        { q: "Сколько костей у взрослого человека?", a: ["Около 150", "Около 206", "Около 280", "Около 320"], c: 1 },
+        { q: "Какая планета вращается в обратную сторону?", a: ["Марс", "Юпитер", "Венера", "Сатурн"], c: 2 },
+        { q: "Столица Австралии?", a: ["Сидней", "Мельбурн", "Канберра", "Перт"], c: 2 },
+        { q: "Какой элемент обозначается символом Au?", a: ["Серебро", "Золото", "Алюминий", "Аргон"], c: 1 }
+      ],
+      2: [
+        { q: "Кто открыл явление радиоактивности?", a: ["Анри Беккерель", "Нильс Бор", "Макс Планк", "Э. Резерфорд"], c: 0 },
+        { q: "Элемент, названный в честь подземного царства?", a: ["Уран", "Нептуний", "Плутоний", "Торий"], c: 2 },
+        { q: "В каком году основан Санкт-Петербург?", a: ["1698", "1703", "1712", "1721"], c: 1 },
+        { q: "Какое море не имеет берегов?", a: ["Саргассово", "Мраморное", "Белое", "Красное"], c: 0 },
+        { q: "Первый лауреат Нобелевской премии по физике?", a: ["А. Эйнштейн", "В. Рентген", "Пьер Кюри", "Г. Маркони"], c: 1 },
+        { q: "Сколько спутников у Марса?", a: ["0", "1", "2", "4"], c: 2 },
+        { q: "Самая глубокая точка Мирового океана?", a: ["Желоб Тонга", "Марианская впадина", "Зондский жёлоб", "Пуэрто-Рико"], c: 1 }
+      ]
+    };
+
+    let gameQuestions = [], backupQuestions = [], idx = 0, locked = false;
+    let used = { 5050: false, hall: false, call: false, swap: false };
+    let timer = null, timeLeft = 30;
+    let stats = JSON.parse(localStorage.getItem('wwtbam_pro') || '{"games":0,"wins":0,"best":0,"streak":0}');
+
+    function buildDeck() {
+      const pick = (arr, n) => [...arr].sort(() => Math.random() - 0.5).slice(0, n);
+      const e = pick(bank[0], 6), m = pick(bank[1], 6), h = pick(bank[2], 6);
+      gameQuestions = [...e.slice(0,5), ...m.slice(0,5), ...h.slice(0,5)];
+      backupQuestions = [e[5], m[5], h[5]];
     }
 
-    .answer-btn.hidden-opt {
-      visibility: hidden;
-      pointer-events: none;
+    function startTimer() {
+      clearInterval(timer);
+      const bar = document.getElementById('timer-bar');
+      if (idx >= 10) {
+        bar.style.width = '100%';
+        bar.classList.remove('danger');
+        return; // На последних 5 вопросах без ограничения времени
+      }
+      timeLeft = 30;
+      bar.style.width = '100%';
+      bar.classList.remove('danger');
+      timer = setInterval(() => {
+        if (locked) return;
+        timeLeft--;
+        bar.style.width = `${(timeLeft / 30) * 100}%`;
+        if (timeLeft <= 5 && timeLeft > 0) {
+          bar.classList.add('danger');
+          beep(880, 0.06, 'square', 0.04);
+        }
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          locked = true;
+          vibro('error');
+          beep(180, 0.4, 'sawtooth');
+          let safeSum = 0;
+          for (let s of safeLevels) if (idx > s) safeSum = prizes[s];
+          finishGame(safeSum, false, false, "⏰ Время вышло!");
+        }
+      }, 1000);
     }
 
-    .answer-btn.selected {
-      background: #b87c14;
-      border-color: var(--gold-light);
+    function renderLadder() {
+      const box = document.getElementById('ladder');
+      box.innerHTML = '';
+      prizes.forEach((p, i) => {
+        const el = document.createElement('div');
+        el.className = 'step' + (safeLevels.includes(i) ? ' safe' : '') + (i === idx ? ' active' : i < idx ? ' done' : '');
+        el.textContent = `${i + 1}: ${p.toLocaleString('ru-RU')}`;
+        box.appendChild(el);
+      });
+      if (box.children[idx]) box.children[idx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
 
-    .answer-btn.correct {
-      background: var(--green);
-      border-color: #6ef0a3;
+    function renderQuestion() {
+      locked = false;
+      document.getElementById('hint-box').style.display = 'none';
+      const cur = idx > 0 ? prizes[idx - 1] : 0;
+      document.getElementById('bank-text').textContent = `${cur.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('take-btn').style.display = idx > 0 ? 'block' : 'none';
+      renderLadder();
+
+      const item = gameQuestions[idx];
+      document.getElementById('question-text').textContent = item.q;
+      const box = document.getElementById('answers-box');
+      box.innerHTML = '';
+      item.a.forEach((txt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.innerHTML = `<b class="gold">${['A', 'B', 'C', 'D'][i]}:</b> ${txt}`;
+        btn.onclick = () => checkAnswer(i, btn);
+        box.appendChild(btn);
+      });
+      startTimer();
     }
 
-    .answer-btn.wrong {
-      background: var(--red);
-      border-color: #ff8a96;
+    function checkAnswer(choice, btn) {
+      if (locked) return;
+      locked = true;
+      clearInterval(timer);
+      vibro('medium');
+      beep(440, 0.1);
+      btn.classList.add('selected');
+
+      const correct = gameQuestions[idx].c;
+      const btns = document.querySelectorAll('.answer-btn');
+
+      setTimeout(() => {
+        btn.classList.remove('selected');
+        if (choice === correct) {
+          btn.classList.add('correct');
+          vibro('success');
+          beep(523, 0.12); setTimeout(() => beep(659, 0.18), 110);
+          setTimeout(() => {
+            idx++;
+            if (idx >= 15) finishGame(prizes[14], true);
+            else renderQuestion();
+          }, 850);
+        } else {
+          btn.classList.add('wrong');
+          btns[correct].classList.add('correct');
+          vibro('error');
+          beep(220, 0.25, 'sawtooth'); setTimeout(() => beep(165, 0.35, 'sawtooth'), 220);
+          let safeSum = 0;
+          for (let s of safeLevels) if (idx > s) safeSum = prizes[s];
+          setTimeout(() => finishGame(safeSum, false), 1200);
+        }
+      }, 650);
     }
 
-    .game-footer {
-      margin-top: auto;
-      display: flex;
-      gap: 10px;
+    function use5050() {
+      if (locked || used[5050]) return;
+      used[5050] = true; vibro('light'); beep(600, 0.1);
+      document.getElementById('l-5050').disabled = true;
+      const c = gameQuestions[idx].c;
+      const wrong = [0,1,2,3].filter(i => i !== c).sort(() => Math.random() - 0.5).slice(0, 2);
+      const btns = document.querySelectorAll('.answer-btn');
+      wrong.forEach(i => btns[i].classList.add('hidden-opt'));
     }
 
-    /* Статистика и достижения */
-    .header-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between
+    function useHall() {
+      if (locked || used.hall) return;
+      used.hall = true; vibro('light'); beep(600, 0.1);
+      document.getElementById('l-hall').disabled = true;
+      const c = gameQuestions[idx].c;
+      const main = Math.floor(Math.random() * 24
